@@ -1,5 +1,5 @@
 const STILL=document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion:reduce)').matches;
-const T={chat:[300,1300,2300,3500,5600],room:[250,1750,4750],hint:[200,1300,2900,4700]},END={chat:4,room:2,hint:4};
+const T={chat:[300,1300,2300,3500,4700],room:[250,1750,4750],hint:[200,1300,2900,4700]},END={chat:4,room:2,hint:4};
 const HIT=40,frames=[];
 // 방 장면은 84장이라, 첫 장만 먼저 받고 나머지는 화면을 다 그린 뒤에 받는다
 if(document.querySelector('canvas')){for(let k=0;k<84;k++)frames.push(new Image());const src=k=>`img/room/${String(k).padStart(2,'0')}.webp`;frames[STILL?HIT:0].src=src(STILL?HIT:0);const rest=()=>frames.forEach((m,k)=>{m.src||(m.src=src(k))});document.readyState==='complete'?rest():addEventListener('load',rest)}
@@ -11,16 +11,16 @@ function play(sc){const k=sc.dataset.scene;if(STILL)return show(sc,END[k]);reset
  if(k==='room'){let a;draw(sc,0);const D=6200;const f=n=>{a??=n;const p=Math.min(1,(n-a)/D);draw(sc,Math.round(p*(frames.length-1)));if(p<1)sc._r=requestAnimationFrame(f)};sc._r=requestAnimationFrame(f)}}
 if(document.querySelector('.ban')){
 const ban=document.querySelector('.ban'),track=ban.querySelector('.track'),S=[...ban.querySelectorAll('.slide')],B=[...ban.querySelectorAll('[data-i]')],pp=ban.querySelector('.pp');
-const DUR=9000;let cur=-1,t0=0,used=0,hold=false,paused=STILL;
+const DUR=[7200,6900,6300];let cur=-1,t0=0,used=0,hold=false,paused=STILL;
 function go(i){i=(i+S.length)%S.length;if(i===cur)return;cur=i;track.style.transform=`translateX(${-100*i}%)`;ban.style.setProperty('--now',S[i].style.getPropertyValue('--c'));
- S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.inert=k!==i;if(k!==i)setTimeout(()=>{if(cur!==k)reset(s.querySelector('.sc'))},900)});B.forEach((b,k)=>b.setAttribute('aria-current',k===i));used=0;t0=performance.now();play(S[i].querySelector('.sc'))}
+ S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.inert=k!==i;if(k!==i)setTimeout(()=>{if(cur!==k)reset(s.querySelector('.sc'))},350)});B.forEach((b,k)=>b.setAttribute('aria-current',k===i));used=0;t0=performance.now();play(S[i].querySelector('.sc'))}
 B.forEach((b,i)=>b.onclick=()=>go(i));
 const label=()=>{pp.setAttribute('aria-pressed',paused);pp.setAttribute('aria-label',paused?'자동 넘김 시작':'자동 넘김 멈추기')};pp.onclick=()=>{paused=!paused;label()};label();
 ban.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))hold=true});ban.addEventListener('focusout',()=>hold=false);
 track.querySelectorAll('.tx a').forEach(a=>{a.addEventListener('mouseenter',()=>hold=true);a.addEventListener('mouseleave',()=>hold=false)});
 let x0=null;track.addEventListener('pointerdown',e=>x0=e.clientX);addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>50)go(cur+(d<0?1:-1))});
 ban.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
-function tick(n){const d=n-t0;t0=n;if(!paused&&!hold&&!document.hidden&&d<500)used+=d;B[cur].style.setProperty('--p',(paused&&STILL?100:Math.min(100,used/DUR*100))+'%');if(used>=DUR)go(cur+1);requestAnimationFrame(tick)}
+function tick(n){const d=n-t0;t0=n;if(!paused&&!hold&&!document.hidden&&d<500)used+=d;B[cur].style.setProperty('--p',(paused&&STILL?100:Math.min(100,used/DUR[cur]*100))+'%');if(used>=DUR[cur])go(cur+1);requestAnimationFrame(tick)}
 go(+(new URLSearchParams(location.search).get('s')||document.documentElement.dataset.s||0));requestAnimationFrame(tick);
 }
 // 여행: 오늘과 내일
